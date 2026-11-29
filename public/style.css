@@ -151,8 +151,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
-  padding: 0 2px;
+  margin-bottom: 6px;
+  padding: 2px 2px 0;
+  line-height: 1.4;
 }
 
 .ranking-label {
@@ -166,6 +167,9 @@ body {
   font-family: var(--pixel-font);
   font-size: 8px;
   color: #d97706;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .ranking-list {
@@ -193,7 +197,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
+  padding: 6px 9px;
   border-radius: 6px;
   background: #ffffff;
   border: 1px solid #e6e6e6;
@@ -218,7 +222,10 @@ body {
 
 .rank-badge {
   flex-shrink: 0;
-  min-width: 28px;
+  min-width: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: var(--pixel-font);
   font-size: 9px;
   color: var(--muted);
@@ -227,6 +234,21 @@ body {
 
 .ranking-item.rank-1 .rank-badge {
   color: #b45309;
+}
+
+.pixel-crown-sm {
+  width: 15px;
+  height: 12px;
+  display: inline-block;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.pixel-crown-lg {
+  width: 44px;
+  height: 33px;
+  display: inline-block;
+  image-rendering: pixelated;
 }
 
 .rank-name {
@@ -243,6 +265,22 @@ body {
 
 .ranking-item.rank-1 .rank-name {
   color: #000000;
+}
+
+.rank-score {
+  flex-shrink: 0;
+  font-family: var(--pixel-font);
+  font-size: 9px;
+  color: #4b5563;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 3px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+.ranking-item.rank-1 .rank-score {
+  color: #92400e;
+  background: rgba(245, 184, 0, 0.22);
 }
 
 .ranking-empty {

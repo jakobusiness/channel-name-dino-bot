@@ -38,10 +38,19 @@
   let leaderboardEntries = [];
   let serverTopScore = 0;
   let currentChannelName = (localStorage.getItem('channel_name_choice') || '').trim();
+  let phonkStartedThisRun = false;
   let hasHitFirstThisRun = false;
   let audioUnlocked = false;
   let hapticInterval = null;
   let lastLiveRenderScore = -1;
+
+  const PIXEL_CROWN_SVG =
+    '<svg class="pixel-crown-sm" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+    '<path d="M1 10H15V12H1V10Z" fill="#B45309"/>' +
+    '<path d="M1 3H3V6H5V4H7V1H9V4H11V6H13V3H15V10H1V3Z" fill="#F5B800"/>' +
+    '<path d="M7 1H9V3H7V1ZM1 3H3V5H1V3ZM13 3H15V5H13V3Z" fill="#FFF3BF"/>' +
+    '<rect x="7" y="6" width="2" height="2" fill="#FF1E56"/>' +
+    '</svg>';
 
   if (currentChannelName) {
     channelNameInput.value = currentChannelName;
@@ -54,7 +63,7 @@
 
   // Extra guarantee: if track ends because player goes too far, play it again immediately
   phonkAudio.addEventListener('ended', () => {
-    if (hasHitFirstThisRun && game.state === 'PLAYING') {
+    if (phonkStartedThisRun && game.state === 'PLAYING') {
       phonkAudio.currentTime = 0;
       phonkAudio.play().catch(() => {});
     }
@@ -104,6 +113,16 @@
     }
   }
 
+  function startPhonkAudio() {
+    if (phonkStartedThisRun) return;
+    phonkStartedThisRun = true;
+    game.sfx.muted = true;
+    phonkAudio.loop = true;
+    phonkAudio.volume = 1;
+    phonkAudio.currentTime = 0;
+    phonkAudio.play().catch(() => {});
+  }
+
   function startFirstPlaceMode() {
     if (hasHitFirstThisRun) return;
     hasHitFirstThisRun = true;
@@ -132,14 +151,12 @@
       triggerHapticImpact('medium');
     }, 680);
 
-    // 4. Play SEM DEMORA SLOWED on infinite loop
-    phonkAudio.loop = true;
-    phonkAudio.volume = 1;
-    phonkAudio.currentTime = 0;
-    phonkAudio.play().catch(() => {});
+    // 4. Ensure SEM DEMORA SLOWED is playing on infinite loop
+    startPhonkAudio();
   }
 
   function stopFirstPlaceMode() {
+    phonkStartedThisRun = false;
     hasHitFirstThisRun = false;
     appEl.classList.remove('phonk-mode', 'phonk-shake', 'phonk-flash');
     firstBanner.classList.remove('show');
@@ -157,7 +174,7 @@
   }
 
   // =========================================================================
-  // LEADERBOARD API & RENDERING (ONLY WRITTEN CHANNEL NAMES)
+  // LEADERBOARD API & RENDERING (WRITTEN CHANNEL NAMES + MOST POINTS)
   // =========================================================================
   function getThresholdToBeatFirst() {
     // If leaderboard has entries, beat the #1 score; if empty, hit 100 to claim #1 with style
@@ -186,10 +203,11 @@
     }
 
     const beatTarget = getThresholdToBeatFirst();
-    targetBeatLabel.textContent =
-      hasHitFirstThisRun && isPlaying
-        ? '👑 YOU ARE #1'
-        : `BEAT ${String(beatTarget).padStart(4, '0')}`;
+    if (hasHitFirstThisRun && isPlaying) {
+      targetBeatLabel.innerHTML = `${PIXEL_CROWN_SVG}<span>YOU ARE #1</span>`;
+    } else {
+      targetBeatLabel.textContent = `BEAT ${String(beatTarget).padStart(4, '0')}`;
+    }
 
     if (merged.length === 0) {
       rankingListEl.innerHTML = '<li class="ranking-empty">NO NAMES YET — RUN TO CLAIM #1</li>';
@@ -206,15 +224,24 @@
 
       const badge = document.createElement('span');
       badge.className = 'rank-badge';
-      badge.textContent = rank === 1 ? '👑#1' : `#${rank}`;
+      if (rank === 1) {
+        badge.innerHTML = `${PIXEL_CROWN_SVG}<span>#1</span>`;
+      } else {
+        badge.textContent = `#${rank}`;
+      }
 
       const nameSpan = document.createElement('span');
       nameSpan.className = 'rank-name';
       nameSpan.textContent = entry.name;
 
-      // ONLY rank and the written channel name (no usernames, no user IDs, no clutter)
+      const scoreSpan = document.createElement('span');
+      scoreSpan.className = 'rank-score';
+      scoreSpan.textContent = String(entry.score);
+
+      // Rank + written channel name + highest points (no user info)
       li.appendChild(badge);
       li.appendChild(nameSpan);
+      li.appendChild(scoreSpan);
       fragment.appendChild(li);
     });
 
@@ -312,6 +339,11 @@
       renderRanking(0, true);
     },
     onScore(score) {
+      // Start SEM DEMORA SLOWED phonk as soon as score reaches 100
+      if (score >= 100 && !phonkStartedThisRun) {
+        startPhonkAudio();
+      }
+
       const target = getThresholdToBeatFirst();
       const beatFirst = serverTopScore > 0 ? score > target : score >= target;
       if (beatFirst && !hasHitFirstThisRun) {
