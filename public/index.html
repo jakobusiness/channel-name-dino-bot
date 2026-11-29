@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CHOOSE A DECENT NAME FOR THE CHANNEL</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP 40%: TITLE, CHANNEL NAME INPUT & RANKING (ONLY WRITTEN CHANNEL NAMES) -->
+    <section class="top-panel" aria-label="Channel Name Ranking">
+      <header class="app-header">
+        <h1 class="main-title">CHOOSE A DECENT NAME FOR THE CHANNEL</h1>
+      </header>
+
+      <div class="name-bar">
+        <input
+          id="channelNameInput"
+          type="text"
+          maxlength="28"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="TYPE CHANNEL NAME TO PLAY..."
+          aria-label="Channel Name"
+        />
+        <button id="lockNameBtn" type="button" class="lock-btn" title="Set channel name">SET</button>
+      </div>
+
+      <div class="ranking-wrap">
+        <div class="ranking-label-row">
+          <span class="ranking-label">TOP CHANNEL NAMES</span>
+          <span id="targetBeatLabel" class="target-label"></span>
+        </div>
+        <ol id="rankingList" class="ranking-list">
+          <li class="ranking-empty">NO NAMES YET — RUN TO CLAIM #1</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- BOTTOM 60%: ORIGINAL CHROME DINOSAUR GAME -->
+    <section id="gameSection" class="game-panel" aria-label="Dinosaur Game">
+      <canvas id="dinoCanvas"></canvas>
+      <canvas id="fxCanvas"></canvas>
+
+      <!-- Epic #1 Takeover Banner (non-blocking pointer-events: none) -->
+      <div id="firstBanner" class="first-banner" aria-hidden="true">
+        <div class="first-crown">👑</div>
+        <div class="first-text">#1 NEW KING</div>
+        <div id="firstNameBanner" class="first-sub"></div>
+      </div>
+
+      <!-- Subtle mobile Duck button -->
+      <button id="duckBtn" type="button" class="duck-btn" aria-label="Duck">▼ DUCK</button>
+
+      <!-- Start / Name-required hint -->
+      <div id="startHint" class="start-hint">TAP OR PRESS SPACE TO JUMP</div>
+    </section>
+  </div>
+
+  <!-- Phonk track: SEM DEMORA SLOWED (loops automatically if player goes too far) -->
+  <audio id="phonkAudio" src="/audio/sem-demora-slowed.mp3" preload="auto" loop playsinline></audio>
+
+  <script src="/dino.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
